@@ -4,12 +4,12 @@ Supply Desk is a web catalog for campus supplies. Users can search products and 
 
 | Application | Student | Student ID | Public application | Source code |
 | --- | --- | --- | --- | --- |
-| Supply Desk | Mykhailo Sivak | **72924** | [Planned Render address](https://vistula-catalog-72924.onrender.com/) (deployment pending) | [Supply Desk repository](https://github.com/vistula-team-project-72924-new/Cross-Application-REST-API-Integration) |
+| Supply Desk | Mykhailo Sivak | **72924** | [Supply Desk](https://vistula-catalog-72924.onrender.com/) | [Supply Desk repository](https://github.com/vistula-team-project-72924-new/Cross-Application-REST-API-Integration) |
 | Campus Supply Catalog | Damir Rymsha | **73597** | [Partner application](https://vistula-catalog-73597.onrender.com/) | [Partner repository](https://github.com/vistula-team-project-73597/cross-application-rest-integration) |
 
 ## Architecture
 
-Each application runs its own Node.js backend and owns a separate Supabase database. The diagram shows the intended public deployment. The two directions have been tested locally.
+Each application runs its own Node.js backend and owns a separate Supabase database. Both applications run on Render. We verified that each public server returns the other catalog’s products through its partner endpoint.
 
 ```mermaid
 flowchart TB
@@ -46,7 +46,7 @@ For custom settings, copy [.env.example](.env.example) to `.env` and start with 
 
 ## REST API
 
-The following examples use the local base URL `http://127.0.0.1:8080`. Public reads require no password. On a protected server, include `Authorization: Bearer <EDITOR_PASSWORD>` for POST, PUT and DELETE. The examples use the default local configuration.
+The deployed API exposes [local products](https://vistula-catalog-72924.onrender.com/api/products) and [partner products](https://vistula-catalog-72924.onrender.com/api/external-products). The following examples use the local base URL `http://127.0.0.1:8080`. Public reads require no password. On a protected server, include `Authorization: Bearer <EDITOR_PASSWORD>` for POST, PUT and DELETE. The examples use the default local configuration.
 
 | Method | Path | Success | Result |
 | --- | --- | --- | --- |
@@ -166,13 +166,19 @@ Other errors include 400 for invalid JSON or fields, 401 for a missing or incorr
 
 ## Screenshots
 
-### Supply Desk during local integration testing
+### Supply Desk on Render
 
-The upper section shows four editable products from Supply Desk. The lower section shows the Grid notebook fetched over REST from a separate local instance of Campus Supply Catalog.
+**Our products** shows four editable items. **Partner products** shows two read-only items supplied by Campus Supply Catalog, including the Grid notebook at 12.99 PLN.
 
-![Supply Desk showing local products and the partner's Grid notebook](docs/catalog.png)
+![Supply Desk on Render showing four local products and two partner products](docs/supply-desk-live.png)
 
-<!-- After deployment, add the two public-site screenshots here using docs/supply-desk-live.png and docs/partner-live.png. -->
+### Campus Supply Catalog on Render
+
+The Grid notebook appears under **Our products** in Campus Supply Catalog. The Canvas tote from Supply Desk appears under **Partner products** at 34.90 PLN.
+
+![Campus Supply Catalog showing its own products and the Canvas tote from Supply Desk](docs/partner-live.png)
+
+To check both directions, compare [Supply Desk’s partner response](https://vistula-catalog-72924.onrender.com/api/external-products) with [Campus Supply’s local products](https://vistula-catalog-73597.onrender.com/api/products), then compare [Campus Supply’s partner response](https://vistula-catalog-73597.onrender.com/api/external-products) with [Supply Desk’s local products](https://vistula-catalog-72924.onrender.com/api/products).
 
 ## Deploy
 
@@ -181,5 +187,5 @@ The upper section shows four editable products from Supply Desk. The lower secti
 3. In [Render](https://dashboard.render.com/), create a Blueprint connected to your repository using [render.yaml](render.yaml). Set SUPABASE_URL to the project URL (https://PROJECT_REF.supabase.co), SUPABASE_SECRET_KEY to the server secret from Supabase Settings → API Keys (sb_secret_…), and EDITOR_PASSWORD to a separate, long random alphanumeric password. Enter secrets directly in Render. The Blueprint sets NODE_ENV=production, Node 24 and PARTNER_API_URL=https://vistula-catalog-73597.onrender.com/api/products.
 4. Open the assigned Render URL. Test add, edit and delete. The first write prompts for the editor password, which stays in page memory until reload. Give the evaluator access to the editor password privately if required. Never share the Supabase key.
 5. Send Damir the actual Render URL with /api/products appended. He must set PARTNER_API_URL in his own service and redeploy. Neither student needs access to the other database.
-6. Open both sites and verify each site's /api/products returns only its own rows. Check /api/external-products on both sites against the opposite site. Edit a product on each site and refresh its partner view. Confirm changes survive a service restart. Record the repository and deployment links above.
+6. Open both sites and verify each site's /api/products returns only its own rows. Check /api/external-products on both sites against the opposite site. Edit a product on each site and refresh its partner view. Confirm changes survive a service restart.
 7. Keep both services and databases active until grading ends. [Free Render instances](https://render.com/docs/free) can sleep after 15 minutes. Open both sites and refresh after startup if a request times out. Consider always-on hosting if immediate responses are required. Check the Supabase dashboard for project pauses.
