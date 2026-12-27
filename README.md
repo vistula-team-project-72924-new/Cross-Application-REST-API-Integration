@@ -179,13 +179,3 @@ The Grid notebook appears under **Our products** in Campus Supply Catalog. The C
 ![Campus Supply Catalog showing its own products and the Canvas tote from Supply Desk](docs/partner-live.png)
 
 To check both directions, compare [Supply Desk’s partner response](https://vistula-catalog-72924.onrender.com/api/external-products) with [Campus Supply’s local products](https://vistula-catalog-73597.onrender.com/api/products), then compare [Campus Supply’s partner response](https://vistula-catalog-73597.onrender.com/api/external-products) with [Supply Desk’s local products](https://vistula-catalog-72924.onrender.com/api/products).
-
-## Deploy
-
-1. Create your own [Supabase project](https://supabase.com/dashboard). Run [database.sql](database.sql) once in SQL Editor. Confirm desk_products has four rows and the Data API exposes the public schema. Row level security is enabled. Only the backend uses the secret key.
-2. Publish the project to your own new GitHub repository when ready. Keep .env and data/ private.
-3. In [Render](https://dashboard.render.com/), create a Blueprint connected to your repository using [render.yaml](render.yaml). Set SUPABASE_URL to the project URL (https://PROJECT_REF.supabase.co), SUPABASE_SECRET_KEY to the server secret from Supabase Settings → API Keys (sb_secret_…), and EDITOR_PASSWORD to a separate, long random alphanumeric password. Enter secrets directly in Render. The Blueprint sets NODE_ENV=production, Node 24 and PARTNER_API_URL=https://vistula-catalog-73597.onrender.com/api/products.
-4. Open the assigned Render URL. Test add, edit and delete. The first write prompts for the editor password, which stays in page memory until reload. Give the evaluator access to the editor password privately if required. Never share the Supabase key.
-5. Send Damir the actual Render URL with /api/products appended. He must set PARTNER_API_URL in his own service and redeploy. Neither student needs access to the other database.
-6. Open both sites and verify each site's /api/products returns only its own rows. Check /api/external-products on both sites against the opposite site. Edit a product on each site and refresh its partner view. Confirm changes survive a service restart.
-7. Keep both services and databases active until grading ends. [Free Render instances](https://render.com/docs/free) can sleep after 15 minutes. Open both sites and refresh after startup if a request times out. Consider always-on hosting if immediate responses are required. Check the Supabase dashboard for project pauses.
